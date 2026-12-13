@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Rassegna</title>
-<meta name="theme-color" content="#b3261e">
+<meta name="theme-color" content="#0f1b3d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,95 +14,175 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
-    --bg: #faf8f3; --card: #fff; --ink: #1a1a1a; --muted: #6b6b6b; --line: #e4e0d6;
-    --accent: #b3261e; --en-bg: #eef3fb; --en-line: #2a5caa; --chip: #efebe2;
+    --navy: #0f1b3d; --navy2: #172a5c; --bg: #f3f4f7; --card: #fff; --ink: #141a2b; --muted: #687085;
+    --line: #e3e6ee; --red: #e11d48; --chip: #eef0f5; --en-bg: #eef3fb; --en-line: #2a5caa;
+    --geopolitica: #2563eb; --economia: #059669; --politica: #7c3aed; --cronaca: #dc2626; --motori: #ea580c;
+    --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141414; --card: #1e1e1e; --ink: #ececec; --muted: #9a9a9a; --line: #2e2e2e;
-            --accent: #e0574e; --en-bg: #1b2433; --en-line: #5b8be0; --chip: #2a2a2a; }
+    :root { --bg: #0b0f1a; --card: #151b2b; --ink: #e8ebf3; --muted: #9aa3b8; --line: #252d42; --chip: #1f2740;
+            --en-bg: #18233a; --en-line: #6d9cf0; --shadow: none; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 16px/1.45 Georgia, "Times New Roman", serif;
+  body { font: 16px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
          padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  .ui { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
-           padding: env(safe-area-inset-top) 16px 0; }
-  .bar { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; padding-top: 10px; }
-  .bar h1 { flex: 1; margin: 0; font-size: 1.7em; letter-spacing: -.5px; }
-  .bar h1 span { color: var(--accent); }
-  .btn { border: 0; background: var(--chip); color: var(--ink); border-radius: 10px; padding: 8px 11px;
-         font: 600 14px -apple-system, system-ui, sans-serif; cursor: pointer; }
-  .btn.primary { background: var(--accent); color: #fff; }
-  .btn:active { opacity: .7; }
-  .sub { max-width: 760px; margin: 2px auto 8px; color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; }
-  .sub select { font: inherit; color: var(--ink); background: var(--chip); border: 0; border-radius: 8px; padding: 4px 6px; }
-  .chips { display: flex; gap: 6px; overflow-x: auto; max-width: 760px; margin: 0 auto; padding: 4px 0 10px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--chip); color: var(--ink);
-          font: 600 13px -apple-system, system-ui, sans-serif; cursor: pointer; }
-  .chip.on { background: var(--ink); color: var(--bg); }
-  main { max-width: 760px; margin: 0 auto; padding: 4px 16px 40px; }
-  h2 { font: 700 13px -apple-system, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .6px;
-       color: var(--accent); margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
-  article { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .num { font: 800 22px -apple-system, system-ui, sans-serif; color: var(--accent); min-width: 28px; line-height: 1.2; }
-  article h3 { margin: 0 0 5px; font-size: 1.12em; line-height: 1.3; }
-  article h3 a { color: var(--ink); text-decoration: none; }
-  article p { margin: 0 0 6px; }
-  .flag { font-size: .85em; }
-  .meta { font: 12.5px -apple-system, system-ui, sans-serif; color: var(--muted); }
-  .meta a { color: var(--muted); }
-  details.en { margin: 6px 0 8px; background: var(--en-bg); border-left: 3px solid var(--en-line); border-radius: 0 8px 8px 0;
-               font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .hidden { display: none !important; }
+
+  /* ---------- testata */
+  header { position: sticky; top: 0; z-index: 10; background: var(--navy); color: #fff;
+           padding-top: env(safe-area-inset-top); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .top { display: flex; align-items: center; gap: 10px; height: 58px; }
+  .logo { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; text-decoration: none; }
+  .logo b { background: var(--red); color: #fff; border-radius: 9px; width: 34px; height: 34px; display: grid;
+            place-items: center; font: 800 20px Georgia, serif; flex: none; }
+  .logo span { font: 800 22px/1 Georgia, "Times New Roman", serif; letter-spacing: -.3px; white-space: nowrap; }
+  .logo span i { font-style: normal; color: #ff8fa6; }
+  .data { font-size: 12.5px; color: #b9c3dd; white-space: nowrap; }
+  .icon-btn { border: 0; background: rgba(255,255,255,.1); color: #fff; width: 38px; height: 38px; border-radius: 10px;
+              font-size: 17px; cursor: pointer; flex: none; }
+  .icon-btn:active { background: rgba(255,255,255,.25); }
+  nav.cats { background: var(--navy2); }
+  nav.cats .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  nav.cats .wrap::-webkit-scrollbar { display: none; }
+  .cat-btn { flex: none; border: 0; background: none; color: #d6ddef; padding: 11px 12px; cursor: pointer;
+             font: 600 14px -apple-system, system-ui, sans-serif; border-bottom: 3px solid transparent; }
+  .cat-btn.on { color: #fff; border-bottom-color: var(--c, var(--red)); }
+
+  /* ---------- ultim'ora */
+  .ticker { background: var(--card); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .ticker .wrap { display: flex; align-items: center; gap: 12px; height: 40px; }
+  .ticker .lab { flex: none; background: var(--red); color: #fff; font: 800 11px system-ui, sans-serif; letter-spacing: .6px;
+                 padding: 5px 9px; border-radius: 6px; text-transform: uppercase; }
+  .ticker .scroll { flex: 1; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .ticker .run { display: inline-block; padding-left: 100%; animation: scorri 70s linear infinite; font-size: 14px; }
+  .ticker .run a { text-decoration: none; margin-right: 34px; } .ticker .run a::before { content: "● "; color: var(--red); }
+  @keyframes scorri { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker .run { animation: none; padding-left: 0; } }
+
+  main { padding-top: 18px; padding-bottom: 50px; }
+  .avviso { background: #fff4d6; color: #5a4500; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) { .avviso { background: #3a3218; color: #f3dc94; } }
+  .msg { text-align: center; color: var(--muted); padding: 60px 10px; }
+
+  /* ---------- in evidenza */
+  .hero { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; margin-bottom: 26px; }
+  .big { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 400px; display: flex; align-items: flex-end;
+         background: var(--navy); color: #fff; box-shadow: var(--shadow); }
+  .big .img, .side .img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .big .ph, .side .ph { place-items: start end; padding: 18px 22px; font-size: 64px; }
+  .side .ph { font-size: 42px; padding: 12px 16px; }
+  .big::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(5,10,25,.92) 100%); }
+  .big .txt { position: relative; z-index: 1; padding: 24px; }
+  .big h2 { margin: 10px 0 8px; font: 800 clamp(22px, 3vw, 32px)/1.18 Georgia, "Times New Roman", serif; }
+  .big h2 a { text-decoration: none; }
+  .big p { margin: 0 0 10px; color: #e3e8f4; font-size: 15px; }
+  .big .meta, .side .meta { color: #c3cbe0; }
+  .sides { display: grid; gap: 16px; grid-template-rows: 1fr 1fr; }
+  .side { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 192px; display: flex; align-items: flex-end;
+          background: var(--navy2); color: #fff; box-shadow: var(--shadow); }
+  .side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 15%, rgba(5,10,25,.9) 100%); }
+  .side .txt { position: relative; z-index: 1; padding: 16px; }
+  .side h3 { margin: 8px 0 4px; font: 700 18px/1.25 Georgia, serif; } .side h3 a { text-decoration: none; }
+
+  /* ---------- sezioni e carte */
+  .sez { margin: 30px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .sez h2 { margin: 0; font: 800 20px/1.2 -apple-system, system-ui, sans-serif; }
+  .sez::before { content: ""; width: 6px; height: 24px; border-radius: 3px; background: var(--c, var(--red)); }
+  .sez small { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+          display: flex; flex-direction: column; border: 1px solid var(--line); }
+  .card .foto { position: relative; aspect-ratio: 16/9; background: var(--chip); overflow: hidden; }
+  .card .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .foto .num { position: absolute; left: 12px; bottom: 10px; background: rgba(10,15,30,.75); color: #fff;
+                     font: 800 13px system-ui; padding: 3px 9px; border-radius: 999px; }
+  .card .body { padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card h3 { margin: 0; font: 700 19px/1.28 Georgia, "Times New Roman", serif; }
+  .card h3 a { text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
+  .card p { margin: 0; color: var(--ink); opacity: .88; font-size: 15px; }
+  .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px;
+        background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 45%, #0f1b3d)); }
+  .badge { display: inline-block; background: var(--c, var(--red)); color: #fff; font: 700 11px system-ui, sans-serif;
+           letter-spacing: .4px; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
+  .temi { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tema { font: 600 12px system-ui, sans-serif; background: var(--chip); color: var(--ink); padding: 3px 8px; border-radius: 999px; }
+  .meta { font-size: 12.5px; color: var(--muted); }
+  .meta a { color: inherit; }
+  .azioni { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px;
+            border-top: 1px solid var(--line); }
+  .no { border: 0; background: none; color: var(--muted); font: 600 12.5px system-ui, sans-serif; cursor: pointer; padding: 6px 0; }
+  .leggi { font: 700 13px system-ui, sans-serif; color: var(--c); text-decoration: none; }
+  details.en { background: var(--en-bg); border-left: 3px solid var(--en-line); border-radius: 0 8px 8px 0; font-size: 14px; }
   details.en summary { cursor: pointer; padding: 6px 10px; color: var(--en-line); font-weight: 600; list-style: none; }
   details.en summary::-webkit-details-marker { display: none; }
   details.en div { padding: 0 10px 8px; }
-  .msg { text-align: center; color: var(--muted); padding: 40px 10px; font-family: -apple-system, system-ui, sans-serif; }
-  .avviso { background: #fff4d6; color: #5a4500; border-radius: 10px; padding: 8px 12px; margin: 10px 0;
-            font: 13px -apple-system, system-ui, sans-serif; }
-  @media (prefers-color-scheme: dark) { .avviso { background: #3a3218; color: #f3dc94; } }
-  /* impostazioni */
-  .setup { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 60px; font-family: -apple-system, system-ui, sans-serif; }
-  .setup h2 { border: 0; font-size: 20px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+  .perche { font: 600 12px system-ui, sans-serif; color: var(--c); }
+
+  /* ---------- per te */
+  .pertebox { background: linear-gradient(135deg, #172a5c, #0f1b3d); border-radius: 18px; padding: 4px 18px 18px; color: #fff; margin-top: 8px; }
+  .pertebox .sez h2, .pertebox .sez small { color: #fff; } .pertebox .sez small { opacity: .75; }
+  .pertebox .card { border: 0; color: var(--ink); }
+  .vuoto-perte { color: #c9d1e6; font-size: 14px; margin: 0 0 6px; }
+
+  /* ---------- impostazioni */
+  .setup { max-width: 600px; margin: 0 auto; padding: 24px 16px 60px; }
+  .setup h2 { font-size: 22px; margin: 6px 0 10px; }
   .setup ol { padding-left: 20px; } .setup li { margin-bottom: 8px; }
   .setup label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 14px; }
   .setup input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
                  color: var(--ink); font: 15px ui-monospace, Menlo, monospace; }
-  .setup .row { display: flex; gap: 8px; margin-top: 18px; }
   .setup code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-  .hidden { display: none !important; }
+  .row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .btn { border: 0; background: var(--chip); color: var(--ink); border-radius: 10px; padding: 10px 14px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .btn.primary { background: var(--red); color: #fff; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-top: 22px; }
+  .box h3 { margin: 0 0 8px; font-size: 16px; }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 10px 16px 30px; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+    .big { min-height: 340px; }
+    .sides { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+    .side { min-height: 170px; } .side h3 { font-size: 15.5px; } .side p { display: none; }
+    .data { display: none; }
+  }
+  @media (max-width: 520px) {
+    .sides { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
 <header id="testata" class="hidden">
-  <div class="bar">
-    <h1>La <span>Rassegna</span></h1>
-    <button class="btn" id="aggiorna" title="Aggiorna">↻</button>
-    <button class="btn" id="apriImpostazioni" title="Impostazioni">⚙︎</button>
+  <div class="wrap top">
+    <a class="logo" href="#" id="logo"><b>R</b><span>La <i>Rassegna</i></span></a>
+    <span class="data" id="sottotitolo"></span>
+    <button class="icon-btn" id="aggiorna" title="Aggiorna" aria-label="Aggiorna">↻</button>
+    <button class="icon-btn" id="apriImpostazioni" title="Impostazioni" aria-label="Impostazioni">⚙︎</button>
   </div>
-  <div class="sub ui">
-    <span id="sottotitolo">…</span>
-    <select id="archivio" aria-label="Archivio"></select>
-  </div>
-  <nav class="chips" id="filtri"></nav>
+  <nav class="cats"><div class="wrap" id="filtri"></div></nav>
 </header>
+<div class="ticker hidden" id="ticker"><div class="wrap"><span class="lab">Ultim'ora</span><div class="scroll"><span class="run" id="run"></span></div></div></div>
 
-<main id="contenuto" class="hidden"></main>
+<main class="wrap hidden" id="contenuto"></main>
+<footer id="piede" class="hidden"></footer>
 
 <section class="setup hidden" id="impostazioni">
-  <h2>Collega la tua rassegna</h2>
-  <p>Le notizie sono nel tuo repository <b>privato</b> su GitHub. L'app ha bisogno di una
-     <b>chiave di sola lettura</b>, che resta salvata solo su questo dispositivo.</p>
-  <p><b>Come creare la chiave (una volta sola):</b></p>
+  <h2>⚙︎ Impostazioni</h2>
+  <p>Le notizie sono nel tuo repository <b>privato</b> su GitHub. L'app usa una <b>chiave di sola lettura</b>,
+     salvata solo su questo dispositivo.</p>
+  <details id="istruzioni"><summary><b>Come creare la chiave</b></summary>
   <ol>
-    <li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
-    <li><b>Token name:</b> <code>Rassegna app</code>. <b>Expiration:</b> scegli la durata più lunga (es. 1 anno).</li>
-    <li><b>Repository access:</b> <i>Only select repositories</i> e scegli <code>rassegna</code>.</li>
+    <li>Apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+    <li><b>Token name:</b> <code>Rassegna app</code> · <b>Expiration:</b> la durata più lunga.</li>
+    <li><b>Repository access:</b> <i>Only select repositories</i> → <code>rassegna</code>.</li>
     <li><b>Permissions → Repository permissions → Contents:</b> <i>Read-only</i>.</li>
-    <li>Premi <b>Generate token</b>, copia il codice (inizia con <code>github_pat_</code>) e incollalo qui sotto.</li>
-  </ol>
+    <li><b>Generate token</b>, copia il codice (<code>github_pat_…</code>) e incollalo qui sotto.</li>
+  </ol></details>
   <label for="repo">Repository</label>
   <input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nome-utente/rassegna">
   <label for="token">Chiave (token)</label>
@@ -112,9 +192,16 @@
     <button class="btn" id="annulla">Annulla</button>
   </div>
   <p id="erroreSetup" class="avviso hidden"></p>
-  <p class="meta" style="margin-top:24px">Per installare l'app: su <b>iPhone</b> apri questa pagina con Safari →
-     tasto Condividi → <i>Aggiungi alla schermata Home</i>. Su <b>PC</b> con Chrome o Edge → icona
-     di installazione nella barra degli indirizzi.</p>
+
+  <div class="box" id="boxInteressi">
+    <h3>🧠 I tuoi interessi</h3>
+    <p class="meta">L'app impara da cosa apri e da cosa scarti con 👎, e sceglie le notizie della sezione
+       <b>Per te</b>. Tutto resta su questo dispositivo.</p>
+    <div id="interessi" class="temi"></div>
+    <div class="row"><button class="btn" id="azzera">Azzera i miei interessi</button></div>
+  </div>
+  <p class="meta" style="margin-top:22px">Installazione: su <b>iPhone</b> apri la pagina con Safari → Condividi →
+     <i>Aggiungi alla schermata Home</i>. Su <b>PC</b> con Chrome o Edge → icona di installazione nella barra degli indirizzi.</p>
 </section>
 
 <script>
@@ -122,6 +209,9 @@
 const REPO_PREDEFINITO = "jacopoksdsdss/rassegna";
 const $ = (id) => document.getElementById(id);
 const stato = { dati: null, filtro: "tutte", data: "oggi" };
+const COLORI = { geopolitica: "var(--geopolitica)", economia: "var(--economia)", politica: "var(--politica)",
+                 cronaca: "var(--cronaca)", motori: "var(--motori)" };
+const EMOJI = { geopolitica: "🌍", economia: "💶", politica: "🏛️", cronaca: "🚨", motori: "🚗" };
 
 const impostazioni = {
   get repo()  { return localStorage.getItem("rassegna.repo") || REPO_PREDEFINITO; },
@@ -133,65 +223,200 @@ function esc(t) {
   return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function linkSicuro(u) { return /^https?:\/\//i.test(u || "") ? esc(u) : "#"; }
+function nomeCat(cat) { return (stato.dati?.categorie?.[cat] || cat).replace(/^\S+\s/, "").replace(/ –.*/, ""); }
+function ora(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), ore = (Date.now() - d) / 36e5;
+  if (ore < 1) return "meno di un'ora fa";
+  if (ore < 24) return `${Math.round(ore)} ore fa`;
+  return d.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+}
 
+// ============================================================ apprendimento (sul dispositivo)
+// Un semplice "profilo di interessi": ogni volta che apri una notizia, la sua categoria, i suoi temi
+// e le parole del titolo prendono punti; con 👎 li perdono. Ogni giorno i punti calano un po',
+// così l'app segue i tuoi gusti man mano che cambiano.
+const STOP = new Set(("della delle dello degli dalla dalle nella nelle sulla sulle alla alle anche come dopo prima oggi " +
+  "sono essere stato stata hanno questo questa quello quella tutti tutto molto ancora contro verso perché quando " +
+  "with from that this have will after over into about says said their they what more than been were would could " +
+  "nuovo nuova nuovi anni anno giorni giorno").split(" "));
+function parole(testo) {
+  const t = (testo || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const out = new Map();
+  for (const w of t.split(/[^a-z0-9]+/)) if (w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w)) out.set(w.slice(0, 6), w);
+  return out;   // radice -> parola intera (per mostrare il motivo)
+}
+const Profilo = {
+  carica() {
+    let p; try { p = JSON.parse(localStorage.getItem("rassegna.profilo")); } catch { }
+    p = p || { cat: {}, tok: {}, nomi: {}, temi: {}, nascoste: [], aperte: [], giorno: "", azioni: 0 };
+    const oggi = new Date().toISOString().slice(0, 10);
+    if (p.giorno && p.giorno !== oggi) {          // i gusti di ieri valgono un po' meno
+      for (const k of ["cat", "tok", "temi"]) for (const x in p[k]) { p[k][x] *= 0.93; if (Math.abs(p[k][x]) < 0.05) delete p[k][x]; }
+    }
+    p.giorno = oggi;
+    return p;
+  },
+  salva(p) { localStorage.setItem("rassegna.profilo", JSON.stringify(p)); },
+  impara(n, verso) {                               // verso: +1 aperta, -1 non mi interessa
+    const p = this.carica();
+    const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+    add(p.cat, n.categoria, 1 * verso);
+    for (const t of n.temi || []) add(p.temi, t, 1.5 * verso);
+    for (const [tok, w] of parole((n.titolo || "") + " " + (n.titolo_originale || ""))) { add(p.tok, tok, verso > 0 ? 1 : -1.5); p.nomi[tok] = w; }
+    if (verso < 0) p.nascoste = [n.link, ...p.nascoste].slice(0, 300);
+    else p.aperte = [n.link, ...p.aperte.filter(l => l !== n.link)].slice(0, 300);
+    p.azioni++;
+    this.salva(p);
+  },
+  punteggio(n, p) {
+    let s = (p.cat[n.categoria] || 0) * 0.6;
+    for (const t of n.temi || []) s += (p.temi[t] || 0) * 0.8;
+    const toks = [...parole((n.titolo || "") + " " + (n.titolo_originale || "")).keys()];
+    let st = 0; for (const t of toks) st += p.tok[t] || 0;
+    s += toks.length ? st / Math.sqrt(toks.length) : 0;
+    return s + (n.punteggio || 0) * 0.08;
+  },
+  motivo(n, p) {
+    const toks = [...parole((n.titolo || "") + " " + (n.titolo_originale || "")).keys()]
+      .filter(t => (p.tok[t] || 0) > 0.9).sort((a, b) => p.tok[b] - p.tok[a]).slice(0, 2).map(t => p.nomi[t] || t);
+    const temi = (n.temi || []).filter(t => (p.temi[t] || 0) > 1).map(t => t.replace(/^\S+\s/, ""));
+    if (toks.length) return `Perché leggi spesso di: ${toks.join(", ")}`;
+    if (temi.length) return `Perché ti interessa: ${temi[0]}`;
+    if ((p.cat[n.categoria] || 0) > 1) return `Perché leggi spesso: ${nomeCat(n.categoria)}`;
+    return "";
+  },
+};
+
+// ============================================================ GitHub
 async function leggiFile(nome) {
-  const url = `https://api.github.com/repos/${impostazioni.repo}/contents/docs/${nome}`;
-  const r = await fetch(url, {
+  const r = await fetch(`https://api.github.com/repos/${impostazioni.repo}/contents/docs/${nome}`, {
     cache: "no-store",
     headers: { "Authorization": `Bearer ${impostazioni.token}`, "Accept": "application/vnd.github.raw+json" },
   });
   if (r.status === 401) throw new Error("La chiave non è valida o è scaduta. Creane una nuova nelle impostazioni (⚙︎).");
   if (r.status === 403) throw new Error("La chiave non ha il permesso di leggere il repository (serve Contents: Read-only).");
-  if (r.status === 404) throw new Error("Rassegna non trovata: controlla il nome del repository, oppure aspetta il primo aggiornamento.");
+  if (r.status === 404) throw new Error("Rassegna non trovata: controlla il nome del repository e che la chiave abbia accesso a «rassegna».");
   if (!r.ok) throw new Error(`Errore di GitHub (${r.status}).`);
   return r.json();
 }
 
-// ------------------------------------------------------------ disegno
+// ============================================================ disegno
+const tutte = () => [...(stato.dati?.notizie || []), ...(stato.dati?.riserva || [])];
+function trova(link) { return tutte().find(n => n.link === link); }
+
+function foto(n, cls = "") {
+  const c = COLORI[n.categoria] || "var(--red)";
+  const ph = `<div class="ph ${cls}" style="--c:${c}">${EMOJI[n.categoria] || "📰"}</div>`;
+  if (!n.immagine) return ph;
+  return `${ph}<img class="${cls || ""} img-n" src="${linkSicuro(n.immagine)}" alt="" loading="lazy" referrerpolicy="no-referrer"
+          onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+}
+function badge(n) { return `<span class="badge" style="--c:${COLORI[n.categoria]}">${esc(nomeCat(n.categoria))}</span>`; }
+function testate(n) { return n.testate > 1 ? `${n.testate} testate ne parlano` : "1 testata"; }
+function inglese(n) {
+  if (n.lingua !== "en" || !(n.titolo_originale || n.in_breve_en)) return "";
+  return `<details class="en"><summary>🇬🇧 Originale in inglese</summary><div>
+    ${n.titolo_originale ? `<i>${esc(n.titolo_originale)}</i><br>` : ""}${n.in_breve_en ? `<b>In short:</b> ${esc(n.in_breve_en)}` : ""}</div></details>`;
+}
+
+function carta(n, motivo = "") {
+  const c = COLORI[n.categoria] || "var(--red)";
+  const altre = (n.altre_fonti || []).map(f => `<a href="${linkSicuro(f.link)}" target="_blank" rel="noopener" data-link="${esc(n.link)}">${esc(f.fonte)}</a>`).join(" · ");
+  return `<article class="card" style="--c:${c}" data-link="${esc(n.link)}">
+    <div class="foto">${foto(n)}${n.n ? `<span class="num">#${esc(n.n)}</span>` : ""}</div>
+    <div class="body">
+      <div>${badge(n)} ${n.lingua === "en" ? "🇬🇧" : ""}</div>
+      ${motivo ? `<div class="perche">✨ ${esc(motivo)}</div>` : ""}
+      <h3><a href="${linkSicuro(n.link)}" target="_blank" rel="noopener" data-link="${esc(n.link)}">${esc(n.titolo)}</a></h3>
+      ${n.sommario ? `<p>${esc(n.sommario)}</p>` : ""}
+      ${(n.temi || []).length ? `<div class="temi">${n.temi.map(t => `<span class="tema">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${inglese(n)}
+      <div class="meta"><b>${esc(n.fonte)}</b> · ${testate(n)}${n.data ? ` · ${ora(n.data)}` : ""}${altre ? `<br>Anche su: ${altre}` : ""}</div>
+      <div class="azioni">
+        <button class="no" data-no="${esc(n.link)}">👎 Non mi interessa</button>
+        <a class="leggi" href="${linkSicuro(n.link)}" target="_blank" rel="noopener" data-link="${esc(n.link)}">Leggi l'articolo →</a>
+      </div>
+    </div></article>`;
+}
+
+function evidenza(n, grande) {
+  const tag = grande ? "h2" : "h3";
+  return `<div class="${grande ? "big" : "side"}" data-link="${esc(n.link)}">${foto(n, "img")}
+    <div class="txt">${badge(n)}
+      <${tag}><a href="${linkSicuro(n.link)}" target="_blank" rel="noopener" data-link="${esc(n.link)}">${esc(n.titolo)}</a></${tag}>
+      ${grande && n.sommario ? `<p>${esc(n.sommario.length > 260 ? n.sommario.slice(0, 257) + "…" : n.sommario)}</p>` : ""}
+      <div class="meta">${esc(n.fonte)} · ${testate(n)}</div></div></div>`;
+}
+
 function disegna() {
   const d = stato.dati;
   if (!d) return;
+  const p = Profilo.carica();
+  const nascoste = new Set(p.nascoste);
   $("sottotitolo").textContent = `${d.data_testo} · ore ${d.aggiornata}`;
 
-  const cats = d.categorie;
-  $("filtri").innerHTML = [["tutte", "Tutte"], ...Object.entries(cats)]
-    .map(([k, v]) => `<button class="chip ${stato.filtro === k ? "on" : ""}" data-cat="${esc(k)}">${esc(v)}</button>`).join("");
+  // menu categorie
+  $("filtri").innerHTML = [["tutte", "Prima pagina"], ["perte", "✨ Per te"], ...Object.entries(d.categorie)]
+    .map(([k, v]) => `<button class="cat-btn ${stato.filtro === k ? "on" : ""}" data-cat="${esc(k)}" style="--c:${COLORI[k] || "var(--red)"}">${esc(v)}</button>`).join("");
 
-  const blocchi = [];
-  for (const [cat, nome] of Object.entries(cats)) {
-    if (stato.filtro !== "tutte" && stato.filtro !== cat) continue;
-    const lista = d.notizie.filter(n => n.categoria === cat);
-    if (!lista.length) continue;
-    blocchi.push(`<h2>${esc(nome)}</h2>` + lista.map(carta).join(""));
+  // ultim'ora
+  $("run").innerHTML = d.notizie.slice().sort((a, b) => (b.data || "").localeCompare(a.data || "")).slice(0, 10)
+    .map(n => `<a href="${linkSicuro(n.link)}" target="_blank" rel="noopener" data-link="${esc(n.link)}">${esc(n.titolo)}</a>`).join("");
+
+  const visibili = d.notizie.filter(n => !nascoste.has(n.link));
+  const out = [];
+
+  if (stato.filtro === "tutte") {
+    const top = visibili.slice().sort((a, b) => b.punteggio - a.punteggio).slice(0, 3);
+    if (top.length) out.push(`<section class="hero">${evidenza(top[0], true)}<div class="sides">${top.slice(1).map(n => evidenza(n, false)).join("")}</div></section>`);
+    out.push(sezionePerTe(p, nascoste, 3));
+    for (const [cat, nome] of Object.entries(d.categorie)) {
+      const lista = visibili.filter(n => n.categoria === cat);
+      if (lista.length) out.push(sezione(cat, nome, lista));
+    }
+  } else if (stato.filtro === "perte") {
+    out.push(sezionePerTe(p, nascoste, 12));
+  } else {
+    const lista = visibili.filter(n => n.categoria === stato.filtro);
+    const extra = (d.riserva || []).filter(n => n.categoria === stato.filtro && !nascoste.has(n.link));
+    out.push(sezione(stato.filtro, d.categorie[stato.filtro], lista));
+    if (extra.length) out.push(sezione(stato.filtro, "Altre notizie", extra, "dalla riserva di oggi"));
   }
-  $("contenuto").innerHTML = blocchi.join("") || `<p class="msg">Nessuna notizia in questa categoria.</p>`;
+  $("contenuto").innerHTML = out.join("") || `<p class="msg">Nessuna notizia.</p>`;
+  $("piede").innerHTML = `Selezione automatica da ${new Set(tutte().map(n => n.fonte)).size} testate italiane e internazionali · aggiornata ogni mattina
+    <br><label>📅 Archivio: <select id="archivio" class="btn" style="padding:6px 8px"><option value="oggi">Ultima rassegna</option>${
+      (stato.archivio || []).slice(0, 60).map(x => `<option value="${esc(x)}" ${stato.data === x ? "selected" : ""}>${esc(x.split("-").reverse().join("/"))}</option>`).join("")}</select></label>`;
 }
 
-function carta(n) {
-  const altre = (n.altre_fonti || []).map(f => `<a href="${linkSicuro(f.link)}" target="_blank" rel="noopener">${esc(f.fonte)}</a>`).join(" · ");
-  const testate = n.testate > 1 ? `${n.testate} testate ne parlano` : "1 testata";
-  let inglese = "";
-  if (n.lingua === "en" && (n.titolo_originale || n.in_breve_en)) {
-    inglese = `<details class="en"><summary>🇬🇧 Originale in inglese</summary><div>
-      ${n.titolo_originale ? `<i>${esc(n.titolo_originale)}</i><br>` : ""}
-      ${n.in_breve_en ? `<b>In short:</b> ${esc(n.in_breve_en)}` : ""}</div></details>`;
+function sezione(cat, nome, lista, nota = "") {
+  return `<div class="sez" style="--c:${COLORI[cat]}"><h2>${esc(nome)}</h2>${nota ? `<small>${esc(nota)}</small>` : ""}</div>
+    <div class="grid">${lista.map(n => carta(n)).join("")}</div>`;
+}
+
+function sezionePerTe(p, nascoste, quante) {
+  const d = stato.dati, aperte = new Set(p.aperte);
+  const pool = [...(d.riserva || []), ...d.notizie.filter(n => stato.filtro === "perte")]
+    .filter(n => !nascoste.has(n.link) && !aperte.has(n.link));
+  let html;
+  if (p.azioni < 3) {
+    html = `<p class="vuoto-perte">Apri qualche notizia che ti interessa (o scarta con 👎 quelle che non ti piacciono):
+            dopo 3 scelte qui compaiono le notizie scelte per te tra altre ${(d.riserva || []).length} di oggi.</p>`;
+  } else {
+    const scelte = pool.map(n => ({ n, s: Profilo.punteggio(n, p) })).filter(x => x.s > 0.3)
+      .sort((a, b) => b.s - a.s).slice(0, quante);
+    html = scelte.length
+      ? `<div class="grid">${scelte.map(x => carta(x.n, Profilo.motivo(x.n, p))).join("")}</div>`
+      : `<p class="vuoto-perte">Oggi non ci sono altre notizie sui tuoi temi preferiti.</p>`;
   }
-  return `<article>
-    <div class="num">${esc(n.n)}</div>
-    <div>
-      <h3><a href="${linkSicuro(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a>${n.lingua === "en" ? ' <span class="flag">🇬🇧</span>' : ""}</h3>
-      ${n.sommario ? `<p>${esc(n.sommario)}</p>` : ""}
-      ${inglese}
-      <div class="meta"><b>${esc(n.fonte)}</b> · ${testate}${altre ? `<br>Anche su: ${altre}` : ""}</div>
-    </div>
-  </article>`;
+  return `<section class="pertebox"><div class="sez" style="--c:#ff8fa6"><h2>✨ Per te</h2><small>scelte in base a cosa leggi</small></div>${html}</section>`;
 }
 
 function messaggio(testo, avviso = false) {
   $("contenuto").innerHTML = avviso ? `<p class="avviso">${esc(testo)}</p>` : `<p class="msg">${esc(testo)}</p>`;
 }
 
-// ------------------------------------------------------------ caricamento
+// ============================================================ caricamento
 async function carica(data = stato.data) {
   stato.data = data;
   const file = data === "oggi" ? "oggi.json" : `${data}.json`;
@@ -203,8 +428,8 @@ async function carica(data = stato.data) {
   try {
     stato.dati = await leggiFile(file);
     localStorage.setItem(memo, JSON.stringify(stato.dati));
+    try { stato.archivio = await leggiFile("archivio.json"); } catch { }
     disegna();
-    caricaArchivio();
   } catch (e) {
     const offline = !navigator.onLine || e instanceof TypeError;
     const testo = offline ? "Sei offline: stai vedendo l'ultima rassegna salvata." : e.message;
@@ -213,33 +438,29 @@ async function carica(data = stato.data) {
   }
 }
 
-async function caricaArchivio() {
-  try {
-    const date = await leggiFile("archivio.json");
-    const sel = $("archivio");
-    sel.innerHTML = `<option value="oggi">Ultima</option>` +
-      date.slice(0, 60).map(d => `<option value="${esc(d)}">${esc(d.split("-").reverse().join("/"))}</option>`).join("");
-    sel.value = stato.data;
-  } catch { /* l'archivio è facoltativo */ }
-}
-
-// ------------------------------------------------------------ schermate
+// ============================================================ schermate ed eventi
 function mostraApp() {
   $("impostazioni").classList.add("hidden");
-  $("testata").classList.remove("hidden");
-  $("contenuto").classList.remove("hidden");
+  for (const id of ["testata", "ticker", "contenuto", "piede"]) $(id).classList.remove("hidden");
 }
 function mostraImpostazioni() {
   $("repo").value = impostazioni.repo;
   $("token").value = impostazioni.token;
   $("annulla").classList.toggle("hidden", !impostazioni.token);
+  $("istruzioni").open = !impostazioni.token;
   $("erroreSetup").classList.add("hidden");
-  $("testata").classList.add("hidden");
-  $("contenuto").classList.add("hidden");
+  const p = Profilo.carica();
+  const top = Object.entries(p.tok).filter(([, v]) => v > 0.9).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const temi = Object.entries(p.temi).filter(([, v]) => v > 0.9).sort((a, b) => b[1] - a[1]);
+  $("interessi").innerHTML = [...temi.map(([t]) => `<span class="tema">${esc(t)}</span>`),
+                              ...top.map(([t]) => `<span class="tema">${esc(p.nomi[t] || t)}</span>`)].join("")
+    || `<span class="meta">Ancora nessun interesse: apri qualche notizia.</span>`;
+  for (const id of ["testata", "ticker", "contenuto", "piede"]) $(id).classList.add("hidden");
   $("impostazioni").classList.remove("hidden");
+  window.scrollTo(0, 0);
 }
 
-$("salva").onclick = async () => {
+$("salva").onclick = () => {
   const repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
   const token = $("token").value.trim();
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
@@ -252,19 +473,32 @@ $("salva").onclick = async () => {
   mostraApp();
   carica("oggi");
 };
-$("annulla").onclick = mostraApp;
+$("annulla").onclick = () => { mostraApp(); disegna(); };
+$("azzera").onclick = () => { localStorage.removeItem("rassegna.profilo"); mostraImpostazioni(); };
 $("apriImpostazioni").onclick = mostraImpostazioni;
 $("aggiorna").onclick = () => carica();
-$("archivio").onchange = (e) => { stato.dati = null; carica(e.target.value); window.scrollTo(0, 0); };
+$("logo").onclick = (e) => { e.preventDefault(); stato.filtro = "tutte"; disegna(); window.scrollTo(0, 0); };
 $("filtri").onclick = (e) => {
-  const b = e.target.closest(".chip");
+  const b = e.target.closest(".cat-btn");
   if (b) { stato.filtro = b.dataset.cat; disegna(); window.scrollTo(0, 0); }
 };
-// quando riapri l'app, si aggiorna da sola
+// impara da cosa apri e da cosa scarti
+document.addEventListener("click", (e) => {
+  const no = e.target.closest("[data-no]");
+  if (no) {
+    const n = trova(no.dataset.no);
+    if (n) { Profilo.impara(n, -1); const card = no.closest(".card"); card.style.transition = "opacity .25s"; card.style.opacity = 0; setTimeout(disegna, 260); }
+    return;
+  }
+  const a = e.target.closest("a[data-link]");
+  if (a) { const n = trova(a.dataset.link); if (n) { Profilo.impara(n, +1); setTimeout(disegna, 400); } }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "archivio") { stato.dati = null; stato.filtro = "tutte"; carica(e.target.value); window.scrollTo(0, 0); }
+});
 document.addEventListener("visibilitychange", () => { if (!document.hidden && impostazioni.token) carica(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
 if (impostazioni.token) { mostraApp(); carica("oggi"); } else mostraImpostazioni();
 </script>
 </body>
