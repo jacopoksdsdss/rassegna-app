@@ -216,7 +216,7 @@
       <div class="row"><button class="btn" id="copiaCodice">Copia codice</button></div>
     </div>
   </div>
-  <p class="meta" style="margin-top:22px"><b>Versione app: 6</b></p>
+  <p class="meta" style="margin-top:22px"><b>Versione app: 7</b></p>
   <p class="meta">Installazione: su <b>iPhone</b> apri la pagina con Safari → Condividi →
      <i>Aggiungi alla schermata Home</i>. Su <b>PC</b> con Chrome o Edge → icona di installazione nella barra degli indirizzi.</p>
 </section>
@@ -384,6 +384,17 @@ async function statoNotifiche() {
     const reg = await registrazione();
     const sub = await reg.pushManager.getSubscription();
     if (sub && Notification.permission === "granted") {
+      if (!localStorage.getItem("rassegna.push.salvata")) {
+        // controlla se l'iscrizione è già nel repository (es. salvata a mano)
+        try {
+          const r = await apiFile("GET", FILE_ISCRIZIONI);
+          if (r.ok) {
+            const j = await r.json();
+            const lista = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, "")))));
+            if (lista.some(x => x.endpoint === sub.endpoint)) localStorage.setItem("rassegna.push.salvata", "1");
+          }
+        } catch { }
+      }
       el.textContent = localStorage.getItem("rassegna.push.salvata") ? "✅ Attiva su questo dispositivo." : "⏳ Attiva, ma l'iscrizione non è ancora salvata.";
       $("disattivaNotifiche").classList.remove("hidden");
       $("attivaNotifiche").textContent = "Salva di nuovo";

@@ -1,5 +1,5 @@
 // Fa funzionare l'app anche senza connessione (le notizie vengono salvate dall'app stessa).
-const VERSIONE = "rassegna-v6";
+const VERSIONE = "rassegna-v7";
 const FILE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
