@@ -347,35 +347,69 @@ async function salvaIscrizione(sub, aggiungi) {
   });
   if (!w.ok) throw new Error(w.status);
 }
-async function statoNotifiche() {
-  const el = $("statoNotifiche");
-  const supporto = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  $("disattivaNotifiche").classList.add("hidden");
-  if (!supporto) {
-    el.textContent = /iPhone|iPad/.test(navigator.userAgent) && !standalone
-      ? "Per attivarla apri l'app dall'icona sulla schermata Home (non da Safari)."
-      : "Questo browser non supporta le notifiche.";
-    $("attivaNotifiche").disabled = true; return;
+function infoDispositivo() {
+  const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join(".");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  return { ios, standalone,
+    testo: `[iOS ${ios || "?"} · ${standalone ? "app Home" : "Safari"} · permesso: ${"Notification" in window ? Notification.permission : "n/d"} · ` +
+           `push: ${"PushManager" in window ? "sì" : "no"} · sw: ${navigator.serviceWorker?.controller ? "attivo" : "non attivo"}]` };
+}
+function conTempo(promessa, ms, errore) {
+  return Promise.race([promessa, new Promise((_, rif) => setTimeout(() => rif(new Error(errore)), ms))]);
+}
+async function registrazione() {
+  // registra (o recupera) il service worker e aspetta che sia attivo, al massimo 8 secondi
+  const reg = await conTempo(navigator.serviceWorker.register("sw.js"), 8000, "il service worker non risponde");
+  const sw = reg.installing || reg.waiting;
+  if (!reg.active && sw) {
+    await conTempo(new Promise(ok => sw.addEventListener("statechange", () => sw.state === "activated" && ok())), 8000,
+                   "il service worker non si attiva");
   }
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
-  if (sub && Notification.permission === "granted") {
-    el.textContent = localStorage.getItem("rassegna.push.salvata") ? "✅ Attiva su questo dispositivo." : "⏳ Attiva, ma l'iscrizione non è ancora salvata.";
-    $("disattivaNotifiche").classList.remove("hidden");
-    $("attivaNotifiche").textContent = "Salva di nuovo";
-  } else if (Notification.permission === "denied") {
-    el.textContent = "Notifiche bloccate: riattivale da Impostazioni → Notifiche → Rassegna.";
-  } else el.textContent = "Non attiva.";
+  return reg;
+}
+async function statoNotifiche() {
+  const el = $("statoNotifiche"), info = infoDispositivo();
+  const supporto = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  $("disattivaNotifiche").classList.add("hidden");
+  $("attivaNotifiche").disabled = false;
+  if (!supporto) {
+    el.textContent = (/iPhone|iPad/.test(navigator.userAgent) && !info.standalone
+      ? "Per attivarla apri l'app dall'icona sulla schermata Home (non da Safari). "
+      : info.ios && parseFloat(info.ios) < 16.4 ? "Serve iOS 16.4 o successivo: aggiorna l'iPhone. "
+      : "Questo browser non supporta le notifiche. ") + info.testo;
+    return;
+  }
+  try {
+    const reg = await registrazione();
+    const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted") {
+      el.textContent = localStorage.getItem("rassegna.push.salvata") ? "✅ Attiva su questo dispositivo." : "⏳ Attiva, ma l'iscrizione non è ancora salvata.";
+      $("disattivaNotifiche").classList.remove("hidden");
+      $("attivaNotifiche").textContent = "Salva di nuovo";
+    } else if (Notification.permission === "denied") {
+      el.textContent = "Notifiche bloccate: riattivale da Impostazioni → Notifiche → Rassegna. " + info.testo;
+    } else el.textContent = "Non attiva. " + info.testo;
+  } catch (e) { el.textContent = "Problema: " + e.message + ". Chiudi e riapri l'app. " + info.testo; }
 }
 async function attivaNotifiche() {
+  const el = $("statoNotifiche");
+  el.textContent = "⏳ Attendo…";
   try {
+    if (!("Notification" in window) || !("PushManager" in window)) { await statoNotifiche(); return; }
+    // la richiesta di permesso deve partire subito dal tocco sul pulsante
     const perm = await Notification.requestPermission();
-    if (perm !== "granted") { await statoNotifiche(); return; }
-    const reg = await navigator.serviceWorker.ready;
+    if (perm !== "granted") {
+      el.textContent = perm === "denied" ? "Permesso negato: riattivalo da Impostazioni → Notifiche → Rassegna."
+                                         : "Non hai dato il permesso: riprova e premi «Consenti».";
+      return;
+    }
+    el.textContent = "⏳ Permesso ok, preparo l'iscrizione…";
+    const reg = await registrazione();
     const sub = (await reg.pushManager.getSubscription()) ||
-      await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CHIAVE_PUBBLICA_PUSH) });
+      await conTempo(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CHIAVE_PUBBLICA_PUSH) }),
+                     15000, "Apple non ha risposto all'iscrizione");
     const dati = sub.toJSON();
+    el.textContent = "⏳ Salvo l'iscrizione…";
     try {
       await salvaIscrizione(dati, true);
       localStorage.setItem("rassegna.push.salvata", "1");
@@ -384,11 +418,11 @@ async function attivaNotifiche() {
       $("codiceTesto").value = JSON.stringify(dati);
       $("codiceNotifiche").classList.remove("hidden");
     }
-  } catch (e) { $("statoNotifiche").textContent = "Non è stato possibile attivarla: " + e.message; return; }
+  } catch (e) { el.textContent = "Non è stato possibile attivarla: " + e.message + " " + infoDispositivo().testo; return; }
   await statoNotifiche();
 }
 async function disattivaNotifiche() {
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await registrazione();
   const sub = await reg.pushManager.getSubscription();
   if (sub) { try { await salvaIscrizione(sub.toJSON(), false); } catch { } await sub.unsubscribe(); }
   localStorage.removeItem("rassegna.push.salvata");
