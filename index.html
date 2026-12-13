@@ -200,6 +200,22 @@
     <div id="interessi" class="temi"></div>
     <div class="row"><button class="btn" id="azzera">Azzera i miei interessi</button></div>
   </div>
+  <div class="box" id="boxNotifiche">
+    <h3>🔔 Notifica del mattino</h3>
+    <p class="meta">Ogni mattina, appena la rassegna è pronta, ricevi una notifica <b>silenziosa</b> con la notizia principale.
+       Su iPhone funziona solo dall'app aggiunta alla schermata Home (iOS 16.4 o successivo).</p>
+    <p class="meta" id="statoNotifiche"></p>
+    <div class="row">
+      <button class="btn primary" id="attivaNotifiche">Attiva notifica</button>
+      <button class="btn hidden" id="disattivaNotifiche">Disattiva</button>
+    </div>
+    <div id="codiceNotifiche" class="hidden">
+      <p class="avviso">La chiave dell'app è di sola lettura, quindi non posso salvare l'iscrizione da qui.
+         Copia questo codice e mandalo a Claude (oppure dai alla chiave il permesso <b>Contents: Read and write</b> e riprova).</p>
+      <textarea id="codiceTesto" readonly style="width:100%;height:110px;font:12px ui-monospace,monospace;border-radius:10px;padding:8px"></textarea>
+      <div class="row"><button class="btn" id="copiaCodice">Copia codice</button></div>
+    </div>
+  </div>
   <p class="meta" style="margin-top:22px">Installazione: su <b>iPhone</b> apri la pagina con Safari → Condividi →
      <i>Aggiungi alla schermata Home</i>. Su <b>PC</b> con Chrome o Edge → icona di installazione nella barra degli indirizzi.</p>
 </section>
@@ -299,6 +315,85 @@ async function leggiFile(nome) {
   if (r.status === 404) throw new Error("Rassegna non trovata: controlla il nome del repository e che la chiave abbia accesso a «rassegna».");
   if (!r.ok) throw new Error(`Errore di GitHub (${r.status}).`);
   return r.json();
+}
+
+// ============================================================ notifiche
+const CHIAVE_PUBBLICA_PUSH = "BNcwa5OWkotms85x8b8eXu2E2MjWEj7SwkzupPrn1Zs1GvT-BDhvU0cXweXP4qW3MzGlR8kSxWoB6mMHB19f31s";
+const FILE_ISCRIZIONI = "notifiche/iscrizioni.json";
+function b64ToBytes(b64) {
+  const s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+function utf8b64(t) { return btoa(String.fromCharCode(...new TextEncoder().encode(t))); }
+async function apiFile(metodo, percorso, corpo) {
+  const r = await fetch(`https://api.github.com/repos/${impostazioni.repo}/contents/${percorso}`, {
+    method: metodo, cache: "no-store",
+    headers: { "Authorization": `Bearer ${impostazioni.token}`, "Accept": "application/vnd.github+json" },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  return r;
+}
+async function salvaIscrizione(sub, aggiungi) {
+  // legge la lista delle iscrizioni nel repository privato, aggiunge/toglie questo dispositivo e la salva
+  let lista = [], sha;
+  const r = await apiFile("GET", FILE_ISCRIZIONI);
+  if (r.ok) { const j = await r.json(); sha = j.sha; lista = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))))); }
+  else if (r.status !== 404) throw new Error(r.status);
+  lista = lista.filter(x => x.endpoint !== sub.endpoint);
+  if (aggiungi) lista.push(sub);
+  const w = await apiFile("PUT", FILE_ISCRIZIONI, {
+    message: aggiungi ? "Notifiche: aggiunto un dispositivo" : "Notifiche: tolto un dispositivo",
+    content: utf8b64(JSON.stringify(lista, null, 1)), ...(sha ? { sha } : {}),
+  });
+  if (!w.ok) throw new Error(w.status);
+}
+async function statoNotifiche() {
+  const el = $("statoNotifiche");
+  const supporto = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  $("disattivaNotifiche").classList.add("hidden");
+  if (!supporto) {
+    el.textContent = /iPhone|iPad/.test(navigator.userAgent) && !standalone
+      ? "Per attivarla apri l'app dall'icona sulla schermata Home (non da Safari)."
+      : "Questo browser non supporta le notifiche.";
+    $("attivaNotifiche").disabled = true; return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (sub && Notification.permission === "granted") {
+    el.textContent = localStorage.getItem("rassegna.push.salvata") ? "✅ Attiva su questo dispositivo." : "⏳ Attiva, ma l'iscrizione non è ancora salvata.";
+    $("disattivaNotifiche").classList.remove("hidden");
+    $("attivaNotifiche").textContent = "Salva di nuovo";
+  } else if (Notification.permission === "denied") {
+    el.textContent = "Notifiche bloccate: riattivale da Impostazioni → Notifiche → Rassegna.";
+  } else el.textContent = "Non attiva.";
+}
+async function attivaNotifiche() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { await statoNotifiche(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) ||
+      await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CHIAVE_PUBBLICA_PUSH) });
+    const dati = sub.toJSON();
+    try {
+      await salvaIscrizione(dati, true);
+      localStorage.setItem("rassegna.push.salvata", "1");
+      $("codiceNotifiche").classList.add("hidden");
+    } catch {
+      $("codiceTesto").value = JSON.stringify(dati);
+      $("codiceNotifiche").classList.remove("hidden");
+    }
+  } catch (e) { $("statoNotifiche").textContent = "Non è stato possibile attivarla: " + e.message; return; }
+  await statoNotifiche();
+}
+async function disattivaNotifiche() {
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await salvaIscrizione(sub.toJSON(), false); } catch { } await sub.unsubscribe(); }
+  localStorage.removeItem("rassegna.push.salvata");
+  $("attivaNotifiche").textContent = "Attiva notifica";
+  await statoNotifiche();
 }
 
 // ============================================================ disegno
@@ -457,6 +552,7 @@ function mostraImpostazioni() {
     || `<span class="meta">Ancora nessun interesse: apri qualche notizia.</span>`;
   for (const id of ["testata", "ticker", "contenuto", "piede"]) $(id).classList.add("hidden");
   $("impostazioni").classList.remove("hidden");
+  statoNotifiche().catch(() => {});
   window.scrollTo(0, 0);
 }
 
@@ -476,6 +572,9 @@ $("salva").onclick = () => {
 $("annulla").onclick = () => { mostraApp(); disegna(); };
 $("azzera").onclick = () => { localStorage.removeItem("rassegna.profilo"); mostraImpostazioni(); };
 $("apriImpostazioni").onclick = mostraImpostazioni;
+$("attivaNotifiche").onclick = attivaNotifiche;
+$("disattivaNotifiche").onclick = disattivaNotifiche;
+$("copiaCodice").onclick = () => { $("codiceTesto").select(); navigator.clipboard?.writeText($("codiceTesto").value); $("copiaCodice").textContent = "Copiato ✓"; };
 $("aggiorna").onclick = () => carica();
 $("logo").onclick = (e) => { e.preventDefault(); stato.filtro = "tutte"; disegna(); window.scrollTo(0, 0); };
 $("filtri").onclick = (e) => {

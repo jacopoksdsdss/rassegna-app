@@ -1,5 +1,5 @@
 // Fa funzionare l'app anche senza connessione (le notizie vengono salvate dall'app stessa).
-const VERSIONE = "rassegna-v2";
+const VERSIONE = "rassegna-v3";
 const FILE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -19,4 +19,23 @@ self.addEventListener("fetch", (e) => {
       .then((r) => { const copia = r.clone(); caches.open(VERSIONE).then((c) => c.put(e.request, copia)); return r; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html")))
   );
+});
+
+// Notifica del mattino (silenziosa)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "📰 La rassegna di oggi è pronta", {
+    body: d.body || "Le 20 notizie del giorno",
+    icon: "icon-192.png", badge: "icon-192.png",
+    tag: "rassegna-mattino", renotify: false, silent: true,
+    data: { url: d.url || "./" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lista) => {
+    for (const c of lista) if ("focus" in c) return c.focus();
+    return self.clients.openWindow(e.notification.data.url || "./");
+  }));
 });
